@@ -165,7 +165,7 @@ namespace EchoProtocol.Networking.UI
         {
 #if UNITY_ANDROID
             float mobileWidth = Mathf.Min(520f, screen.x - 32f);
-            Rect mobileCard = CenteredCard(screen, mobileWidth, 470f);
+            Rect mobileCard = CenteredCard(screen, mobileWidth, 800f);
             EchoGui.Card(mobileCard, EchoGui.Cyan);
             float mobileX = mobileCard.x + 24f;
             float mobileW = mobileCard.width - 48f;
