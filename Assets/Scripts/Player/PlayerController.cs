@@ -308,7 +308,7 @@ public class PlayerController : NetworkBehaviour
         EchoProtocol.Settings.GameSettings settings = EchoProtocol.Settings.SettingsManager.Current;
         Vector2 raw;
 #if UNITY_ANDROID
-        raw = _mobileControls.LookDelta * (_lookSensitivity * 3.0f);
+        raw = _mobileControls.LookDelta * (_lookSensitivity * 3.0f * settings.MouseSensitivity);
 #else
         raw = _lookAction.ReadValue<Vector2>() * (_lookSensitivity * settings.MouseSensitivity);
 #endif
