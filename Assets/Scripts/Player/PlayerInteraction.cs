@@ -127,7 +127,28 @@ namespace EchoProtocol.Player
 
         private void HandleInput()
         {
-            if (Keyboard.current == null || EchoProtocol.UI.MatchMenu.IsOpen) return;
+            if (EchoProtocol.UI.MatchMenu.IsOpen) return;
+#if UNITY_ANDROID
+            MobileTouchControls mobile = GetComponent<MobileTouchControls>();
+            if (mobile != null)
+            {
+                if (mobile.InteractPressed)
+                {
+                    if (_carriedRelic != null && _hoveredTeammate != null)
+                    {
+                        if (_carriedRelic.CanPassTo(_playerController, _hoveredTeammate)) _carriedRelic.PassTo(_playerController, _hoveredTeammate);
+                    }
+                    else if (_hoveredInteractable != null && _hoveredInteractable.CanInteract(_playerController))
+                    {
+                        _hoveredInteractable.Interact(_playerController);
+                    }
+                    else if (_carriedRelic != null) DropCarriedRelic();
+                }
+                if (mobile.DropPressed && _carriedRelic != null) DropCarriedRelic();
+                return;
+            }
+#endif
+            if (Keyboard.current == null) return;
 
             // E key: Interact with hovered object
             if (Keyboard.current.eKey.wasPressedThisFrame)
