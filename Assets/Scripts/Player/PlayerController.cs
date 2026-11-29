@@ -119,7 +119,9 @@ public class PlayerController : NetworkBehaviour
     private float _pitch;
     private bool _controlEnabled = true;
     private bool _ownsInputClone; // never destroy the shared asset itself, only this player's copy
+#if UNITY_ANDROID
     private MobileTouchControls _mobileControls;
+#endif
 
     private float _stepDistanceAccumulator;
 
@@ -206,7 +208,11 @@ public class PlayerController : NetworkBehaviour
         if (base.IsOwner)
         {
             _map?.Enable();
+#if UNITY_ANDROID
+            if (_mobileControls != null) _mobileControls.enabled = true;
+#else
             SetCursorLocked(true);
+#endif
 
             // Hide body on local owner so capsule does not clip first-person view
             if (mr != null) mr.enabled = false;
