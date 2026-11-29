@@ -57,32 +57,32 @@ public sealed class MobileTouchControls : MonoBehaviour
         foreach (TouchControl touch in screen.touches)
         {
             int id = touch.touchId.ReadValue();
-            TouchPhase phase = touch.phase.ReadValue();
-            if (phase == TouchPhase.Ended || phase == TouchPhase.Canceled)
+            UnityEngine.InputSystem.TouchPhase phase = touch.phase.ReadValue();
+            if (phase == UnityEngine.InputSystem.TouchPhase.Ended || phase == UnityEngine.InputSystem.TouchPhase.Canceled)
             {
                 if (id == _moveTouch) _moveTouch = -1;
                 if (id == _lookTouch) _lookTouch = -1;
                 continue;
             }
-            if (phase == TouchPhase.None || !touch.press.isPressed) continue;
+            if (phase == UnityEngine.InputSystem.TouchPhase.None || !touch.press.isPressed) continue;
 
             Vector2 point = ScreenPoint(touch);
             Vector2 guiPoint = new Vector2(point.x, Screen.height - point.y);
 
             if (PauseRect.Contains(guiPoint))
             {
-                if (phase == TouchPhase.Began && EchoProtocol.UI.MatchMenu.Available) EchoProtocol.UI.MatchMenu.Escape();
+                if (phase == UnityEngine.InputSystem.TouchPhase.Began && EchoProtocol.UI.MatchMenu.Available) EchoProtocol.UI.MatchMenu.Escape();
                 continue;
             }
-            if (JumpRect.Contains(guiPoint)) { if (phase == TouchPhase.Began) JumpPressed = true; continue; }
+            if (JumpRect.Contains(guiPoint)) { if (phase == UnityEngine.InputSystem.TouchPhase.Began) JumpPressed = true; continue; }
             if (SprintRect.Contains(guiPoint)) { SprintHeld = true; continue; }
             if (EchoRect.Contains(guiPoint)) { EchoHeld = true; continue; }
-            if (InteractRect.Contains(guiPoint)) { if (phase == TouchPhase.Began) InteractPressed = true; continue; }
-            if (DropRect.Contains(guiPoint)) { if (phase == TouchPhase.Began) DropPressed = true; continue; }
+            if (InteractRect.Contains(guiPoint)) { if (phase == UnityEngine.InputSystem.TouchPhase.Began) InteractPressed = true; continue; }
+            if (DropRect.Contains(guiPoint)) { if (phase == UnityEngine.InputSystem.TouchPhase.Began) DropPressed = true; continue; }
 
             if (point.x < Screen.width * 0.43f)
             {
-                if (_moveTouch < 0 && phase == TouchPhase.Began)
+                if (_moveTouch < 0 && phase == UnityEngine.InputSystem.TouchPhase.Began)
                 {
                     _moveTouch = id;
                     _moveOrigin = point;
@@ -94,7 +94,7 @@ public sealed class MobileTouchControls : MonoBehaviour
                     Move = offset;
                 }
             }
-            else if (_lookTouch < 0 && phase == TouchPhase.Began)
+            else if (_lookTouch < 0 && phase == UnityEngine.InputSystem.TouchPhase.Began)
             {
                 _lookTouch = id;
             }
