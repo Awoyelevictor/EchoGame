@@ -157,11 +157,42 @@ namespace EchoProtocol.Networking.UI
 
         private static Rect CenteredCard(Vector2 screen, float width, float height)
         {
+            width = Mathf.Min(width, screen.x - 32f);
             return new Rect((screen.x - width) * 0.5f, (screen.y - height) * 0.5f, width, height);
         }
 
         private void DrawMainMenu(Vector2 screen)
         {
+#if UNITY_ANDROID
+            float mobileWidth = Mathf.Min(520f, screen.x - 32f);
+            Rect mobileCard = CenteredCard(screen, mobileWidth, 470f);
+            EchoGui.Card(mobileCard, EchoGui.Cyan);
+            float mobileX = mobileCard.x + 24f;
+            float mobileW = mobileCard.width - 48f;
+            float mobileY = mobileCard.y + 42f;
+
+            EchoGui.Label(new Rect(mobileX, mobileY, mobileW, 62f), "THE LAST SIGNAL", EchoGui.Title);
+            mobileY += 72f;
+            EchoGui.Label(new Rect(mobileX, mobileY, mobileW, 48f), "Stay quiet. Watch the dark. Find a way out.", EchoGui.Muted);
+            mobileY += 66f;
+
+            if (EchoGui.Button(new Rect(mobileX, mobileY, mobileW, 62f), "PLAY SOLO  /  HOST LAN", EchoGui.ButtonKind.Primary))
+                _session.HostLocal();
+            mobileY += 82f;
+
+            EchoGui.Label(new Rect(mobileX, mobileY, mobileW, 28f), "JOIN A LAN GAME", EchoGui.Heading);
+            mobileY += 34f;
+            _address = EchoGui.TextField(new Rect(mobileX, mobileY, mobileW, 52f), _address);
+            mobileY += 62f;
+            if (EchoGui.Button(new Rect(mobileX, mobileY, mobileW, 52f), "JOIN BY IP", EchoGui.ButtonKind.Normal))
+                _session.JoinLocal(_address);
+            mobileY += 68f;
+
+            float half = (mobileW - 14f) * 0.5f;
+            if (EchoGui.Button(new Rect(mobileX, mobileY, half, 46f), "SETTINGS")) _mainMenuSettings = true;
+            if (EchoGui.Button(new Rect(mobileX + half + 14f, mobileY, half, 46f), "QUIT", EchoGui.ButtonKind.Danger)) Quit();
+            return;
+#else
             bool steam = _session.SteamAvailable;
             Rect card = CenteredCard(screen, CardWidth, 560f);
             EchoGui.Card(card, EchoGui.Cyan);
@@ -205,6 +236,7 @@ namespace EchoProtocol.Networking.UI
 
             if (EchoGui.Button(new Rect(x, y, buttonWidth, 46f), "SETTINGS")) _mainMenuSettings = true;
             if (EchoGui.Button(new Rect(x + w - buttonWidth, y, buttonWidth, 46f), "QUIT", EchoGui.ButtonKind.Danger)) Quit();
+#endif
         }
 
         private static void Quit()
