@@ -366,9 +366,11 @@ namespace EchoProtocol.Networking.UI
         {
             bool host = _session.IsHost;
             bool steam = _session.IsSteamSession;
-            float totalWidth = _friendsPanel ? CardWidth + 20f + 380f : CardWidth;
+            float cardWidth = Mathf.Min(CardWidth, screen.x - 32f);
+            float totalWidth = _friendsPanel ? cardWidth + 20f + 380f : cardWidth;
             float left = (screen.x - totalWidth) * 0.5f;
-            Rect card = new Rect(left, (screen.y - 504f) * 0.5f, CardWidth, 504f);
+            const float cardHeight = 650f;
+            Rect card = new Rect(left, (screen.y - cardHeight) * 0.5f, cardWidth, cardHeight);
             EchoGui.Card(card, EchoGui.Gold);
 
             float x = card.x + Pad;
@@ -510,11 +512,15 @@ namespace EchoProtocol.Networking.UI
         {
             if (!MatchMenu.IsOpen)
             {
+#if UNITY_ANDROID
+                return; // The Android overlay already provides a visible PAUSE touch button.
+#else
                 Rect hint = new Rect(screen.x - 420f - 24f, 24f, 420f, 56f);
                 EchoGui.Card(hint, EchoGui.Cyan);
                 EchoGui.Label(new Rect(hint.x + 20f, hint.y + 4f, hint.width - 40f, hint.height - 4f),
                     "Click the game to resume. Esc opens the menu.", EchoGui.Muted, EchoGui.TextColor, TextAnchor.MiddleLeft);
                 return;
+#endif
             }
 
             EchoGui.Fill(new Rect(0f, 0f, screen.x, screen.y), EchoGui.Backdrop);
