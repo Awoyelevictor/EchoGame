@@ -43,3 +43,6 @@ These are source changes only. They have passed repository-level text checks for
 - Repository tree currently contains 458 tracked blobs totaling approximately 1.77 MB. The largest tracked asset is the main scene at about 283 KB; no tracked blob currently exceeds 1 MB.
 - This suggests the project is relying heavily on procedural/compact content rather than bundled high-resolution media. It does **not** predict APK size: Unity runtime, IL2CPP, shaders, native libraries, and package dependencies contribute substantial build size.
 - Android main menu now presents the game as THE LAST SIGNAL and prioritizes solo/LAN entry rather than Steam.
+
+- Excluded `Sandbox_Test.unity` from player builds while keeping it in the repository for development; `Dungeon_Main.unity` remains the production entry scene.
+- Verified the Mobile quality tier is selected for Android and uses the mobile URP asset at 0.8 render scale, no MSAA, no opaque/depth texture requirement, and no additional-light shadows. These are configuration observations, not measured frame-rate results.
