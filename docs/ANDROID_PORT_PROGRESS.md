@@ -46,3 +46,8 @@ These are source changes only. They have passed repository-level text checks for
 
 - Excluded `Sandbox_Test.unity` from player builds while keeping it in the repository for development; `Dungeon_Main.unity` remains the production entry scene.
 - Verified the Mobile quality tier is selected for Android and uses the mobile URP asset at 0.8 render scale, no MSAA, no opaque/depth texture requirement, and no additional-light shadows. These are configuration observations, not measured frame-rate results.
+
+- Added a stable Unity `.meta` GUID for the new touch-control script.
+- Improved Android waiting-room sizing for narrow screens and removed the desktop-only mouse/Escape pause hint; the touch overlay now supplies the pause entry point.
+- Added a physical-device test checklist at `docs/ANDROID_DEVICE_QA.md`.
+- Recorded the intended found-footage school/tunnel story and camera gameplay direction at `docs/LAST_SIGNAL_STORY_AND_GAMEPLAY.md`. The current relic/echo prototype has not yet been converted to that design.
