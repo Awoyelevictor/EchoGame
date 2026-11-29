@@ -55,13 +55,33 @@ public class PlayerController : NetworkBehaviour
     public float CurrentSpeed => _horizontalVelocity.magnitude;
 
     /// <summary>True if the sprint action is currently held down.</summary>
-    public bool IsSprinting => _sprintAction != null && _sprintAction.IsPressed() && !EchoProtocol.UI.MatchMenu.IsOpen;
+    public bool IsSprinting
+    {
+        get
+        {
+#if UNITY_ANDROID
+            return _mobileControls != null && _mobileControls.SprintHeld && !EchoProtocol.UI.MatchMenu.IsOpen;
+#else
+            return _sprintAction != null && _sprintAction.IsPressed() && !EchoProtocol.UI.MatchMenu.IsOpen;
+#endif
+        }
+    }
 
     /// <summary>
     /// True while the local player holds the push-to-talk echo key (V). Only then does the voice light the cave;
     /// talking without it is plain voice chat. Always false on remote avatars, whose input map is disabled.
     /// </summary>
-    public bool IsEchoHeld => _echoAction != null && _echoAction.enabled && _echoAction.IsPressed() && !EchoProtocol.UI.MatchMenu.IsOpen;
+    public bool IsEchoHeld
+    {
+        get
+        {
+#if UNITY_ANDROID
+            return _mobileControls != null && _mobileControls.EchoHeld && !EchoProtocol.UI.MatchMenu.IsOpen;
+#else
+            return _echoAction != null && _echoAction.enabled && _echoAction.IsPressed() && !EchoProtocol.UI.MatchMenu.IsOpen;
+#endif
+        }
+    }
 
     /// <summary>Full 3D movement velocity.</summary>
     public Vector3 CurrentVelocity => _horizontalVelocity + Vector3.up * _verticalVelocity;
@@ -99,12 +119,17 @@ public class PlayerController : NetworkBehaviour
     private float _pitch;
     private bool _controlEnabled = true;
     private bool _ownsInputClone; // never destroy the shared asset itself, only this player's copy
+    private MobileTouchControls _mobileControls;
 
     private float _stepDistanceAccumulator;
 
     private void Awake()
     {
         _controller = GetComponent<CharacterController>();
+#if UNITY_ANDROID
+        _mobileControls = GetComponent<MobileTouchControls>();
+        if (_mobileControls == null) _mobileControls = gameObject.AddComponent<MobileTouchControls>();
+#endif
 
         if (_inputActions == null)
         {
@@ -146,7 +171,11 @@ public class PlayerController : NetworkBehaviour
         {
             EnableLocalPlayerCamera();
             _map?.Enable();
+#if UNITY_ANDROID
+            if (_mobileControls != null) _mobileControls.enabled = true;
+#else
             SetCursorLocked(true);
+#endif
         }
     }
 
@@ -190,6 +219,7 @@ public class PlayerController : NetworkBehaviour
             if (mr != null) mr.enabled = true;
 
             _map?.Disable();
+            if (_mobileControls != null) _mobileControls.enabled = false;
             
             // Disable camera and audio listener for remote players
             if (_cameraPivot != null)
@@ -212,6 +242,7 @@ public class PlayerController : NetworkBehaviour
         if (base.IsOwner)
         {
             _map?.Disable();
+            if (_mobileControls != null) _mobileControls.enabled = false;
             SetCursorLocked(false);
         }
     }
@@ -220,7 +251,9 @@ public class PlayerController : NetworkBehaviour
     {
         if (IsSpawned && !base.IsOwner) return;
 
+#if !UNITY_ANDROID
         HandleMenuAndCursor();
+#endif
 
         if (!_controlEnabled) return; // ragdolled: physics owns the body, ignore input
 
@@ -254,11 +287,20 @@ public class PlayerController : NetworkBehaviour
 
     private void HandleLook()
     {
+#if UNITY_ANDROID
+        if (EchoProtocol.UI.MatchMenu.IsOpen || _mobileControls == null) return;
+#else
         if (Cursor.lockState != CursorLockMode.Locked || EchoProtocol.UI.MatchMenu.IsOpen) return;
+#endif
 
         // Mouse delta is already "per frame", so it must NOT be multiplied by deltaTime.
         EchoProtocol.Settings.GameSettings settings = EchoProtocol.Settings.SettingsManager.Current;
-        Vector2 raw = _lookAction.ReadValue<Vector2>() * (_lookSensitivity * settings.MouseSensitivity);
+        Vector2 raw;
+#if UNITY_ANDROID
+        raw = _mobileControls.LookDelta * (_lookSensitivity * 3.0f);
+#else
+        raw = _lookAction.ReadValue<Vector2>() * (_lookSensitivity * settings.MouseSensitivity);
+#endif
         if (settings.InvertMouseY) raw.y = -raw.y;
         _smoothedLook = Vector2.Lerp(_smoothedLook, raw, 1f - Mathf.Exp(-_lookResponsiveness * Time.deltaTime));
 
@@ -280,7 +322,7 @@ public class PlayerController : NetworkBehaviour
         bool menuOpen = EchoProtocol.UI.MatchMenu.IsOpen;
 
         // Horizontal: accelerate toward the wished velocity (this is what makes it feel clunky).
-        Vector2 input = menuOpen ? Vector2.zero : _moveAction.ReadValue<Vector2>();
+        Vector2 input = menuOpen ? Vector2.zero : ReadMoveInput();
         Vector3 wishDir = Vector3.ClampMagnitude(transform.right * input.x + transform.forward * input.y, 1f);
         float speed = IsSprinting ? _sprintSpeed : _walkSpeed;
         Vector3 targetVelocity = wishDir * speed;
@@ -291,7 +333,7 @@ public class PlayerController : NetworkBehaviour
 
         // Vertical: gravity + jump.
         if (grounded && _verticalVelocity < 0f) _verticalVelocity = -2f; // small push keeps us glued to the floor
-        if (grounded && !menuOpen && _jumpAction.WasPressedThisFrame())
+        if (grounded && !menuOpen && JumpPressedThisFrame())
             _verticalVelocity = Mathf.Sqrt(_jumpHeight * -2f * _gravity);
         _verticalVelocity += _gravity * dt;
 
@@ -303,9 +345,27 @@ public class PlayerController : NetworkBehaviour
 
     // The step sound itself is FootstepAudio's (every peer hears it). This only reports the gameplay noise: sprinting on
     // stone makes a burst the blind monster can hear, once per stride.
+    private Vector2 ReadMoveInput()
+    {
+#if UNITY_ANDROID
+        return _mobileControls != null ? _mobileControls.Move : Vector2.zero;
+#else
+        return _moveAction != null ? _moveAction.ReadValue<Vector2>() : Vector2.zero;
+#endif
+    }
+
+    private bool JumpPressedThisFrame()
+    {
+#if UNITY_ANDROID
+        return _mobileControls != null && _mobileControls.JumpPressed;
+#else
+        return _jumpAction != null && _jumpAction.WasPressedThisFrame();
+#endif
+    }
+
     private void HandleSprintNoise(bool grounded, float dt)
     {
-        bool sprinting = _sprintAction != null && _sprintAction.IsPressed();
+        bool sprinting = IsSprinting;
         if (!grounded || !sprinting || _horizontalVelocity.sqrMagnitude < 0.25f)
         {
             _stepDistanceAccumulator = 0f;
