@@ -25,3 +25,14 @@ Game working title: **THE LAST SIGNAL**
 
 ## Size policy
 The source repository's tracked files are not a useful APK-size estimate. Measure the actual development and release APKs after the first successful Android build. Keep optional chapters and large cinematic media out of the base install where practical. Do not claim a final size until a real build is measured.
+
+
+## Android gameplay implementation added (not yet build-verified)
+- Added `Assets/Scripts/Player/MobileTouchControls.cs`, compiled only for Android. It provides a left-thumb virtual movement pad, right-thumb camera look, and touch buttons for jump, sprint, echo, interact, drop, and pause.
+- Wired the mobile movement/look/jump/sprint/echo inputs into `PlayerController.cs`; desktop keyboard/mouse code remains behind the non-Android path.
+- Wired touch interact/drop buttons into `PlayerInteraction.cs`.
+- Added an Android-first main menu in `LobbyMenuUI.cs` with **PLAY SOLO / HOST LAN**, LAN IP join, settings, and quit. Solo uses the existing local Tugboat host path, so it does not depend on Steam.
+- Clamped menu card widths for narrow screens.
+
+## Important verification status
+These are source changes only. They have passed repository-level text checks for balanced C# braces and preprocessor directives, but **have not yet been compiled by Unity or tested on a phone**. Touch sensitivity, button hit targets, safe areas, pause-menu behavior, and portrait/landscape layout still need device QA. The existing Steam types and transport remain in the project; Android does not expose Steam lobby actions in its main menu, but a full Steam assembly split is still pending.
