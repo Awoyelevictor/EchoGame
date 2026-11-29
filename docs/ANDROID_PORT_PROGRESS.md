@@ -36,3 +36,10 @@ The source repository's tracked files are not a useful APK-size estimate. Measur
 
 ## Important verification status
 These are source changes only. They have passed repository-level text checks for balanced C# braces and preprocessor directives, but **have not yet been compiled by Unity or tested on a phone**. Touch sensitivity, button hit targets, safe areas, pause-menu behavior, and portrait/landscape layout still need device QA. The existing Steam types and transport remain in the project; Android does not expose Steam lobby actions in its main menu, but a full Steam assembly split is still pending.
+
+
+## Product identity and first asset-size audit
+- Unity product name is now `THE LAST SIGNAL`.
+- Repository tree currently contains 458 tracked blobs totaling approximately 1.77 MB. The largest tracked asset is the main scene at about 283 KB; no tracked blob currently exceeds 1 MB.
+- This suggests the project is relying heavily on procedural/compact content rather than bundled high-resolution media. It does **not** predict APK size: Unity runtime, IL2CPP, shaders, native libraries, and package dependencies contribute substantial build size.
+- Android main menu now presents the game as THE LAST SIGNAL and prioritizes solo/LAN entry rather than Steam.
