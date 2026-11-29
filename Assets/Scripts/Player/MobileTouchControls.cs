@@ -24,14 +24,14 @@ public sealed class MobileTouchControls : MonoBehaviour
     private Vector2 _movePosition;
     private const float JoystickRadius = 105f;
 
-    private Rect JumpRect => NormalizedRect(0.80f, 0.19f, 0.095f, 0.14f);
-    private Rect SprintRect => NormalizedRect(0.90f, 0.19f, 0.095f, 0.14f);
-    private Rect EchoRect => NormalizedRect(0.69f, 0.035f, 0.095f, 0.14f);
-    private Rect InteractRect => NormalizedRect(0.80f, 0.035f, 0.095f, 0.14f);
-    private Rect DropRect => NormalizedRect(0.90f, 0.035f, 0.095f, 0.14f);
+    private Rect JumpRect => NormalizedRect(0.70f, 0.19f, 0.13f, 0.14f);
+    private Rect SprintRect => NormalizedRect(0.85f, 0.19f, 0.13f, 0.14f);
+    private Rect EchoRect => NormalizedRect(0.55f, 0.035f, 0.13f, 0.14f);
+    private Rect InteractRect => NormalizedRect(0.70f, 0.035f, 0.13f, 0.14f);
+    private Rect DropRect => NormalizedRect(0.85f, 0.035f, 0.13f, 0.14f);
 
     private static Rect NormalizedRect(float x, float y, float w, float h)
-        => new Rect(x * Screen.width, y * Screen.height, w * Screen.width, h * Screen.height);
+        => new Rect(x * Screen.width, (1f - y - h) * Screen.height, w * Screen.width, h * Screen.height);
 
     private static Vector2 ScreenPoint(TouchControl touch) => touch.position.ReadValue();
 
