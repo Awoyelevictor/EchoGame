@@ -225,7 +225,9 @@ public class PlayerController : NetworkBehaviour
             if (mr != null) mr.enabled = true;
 
             _map?.Disable();
+#if UNITY_ANDROID
             if (_mobileControls != null) _mobileControls.enabled = false;
+#endif
             
             // Disable camera and audio listener for remote players
             if (_cameraPivot != null)
@@ -248,8 +250,11 @@ public class PlayerController : NetworkBehaviour
         if (base.IsOwner)
         {
             _map?.Disable();
+#if UNITY_ANDROID
             if (_mobileControls != null) _mobileControls.enabled = false;
+#else
             SetCursorLocked(false);
+#endif
         }
     }
 
