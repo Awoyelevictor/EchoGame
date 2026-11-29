@@ -29,6 +29,7 @@ public sealed class MobileTouchControls : MonoBehaviour
     private Rect EchoRect => NormalizedRect(0.55f, 0.035f, 0.13f, 0.14f);
     private Rect InteractRect => NormalizedRect(0.70f, 0.035f, 0.13f, 0.14f);
     private Rect DropRect => NormalizedRect(0.85f, 0.035f, 0.13f, 0.14f);
+    private Rect PauseRect => NormalizedRect(0.86f, 0.84f, 0.12f, 0.10f);
 
     private static Rect NormalizedRect(float x, float y, float w, float h)
         => new Rect(x * Screen.width, (1f - y - h) * Screen.height, w * Screen.width, h * Screen.height);
@@ -68,6 +69,11 @@ public sealed class MobileTouchControls : MonoBehaviour
             Vector2 point = ScreenPoint(touch);
             Vector2 guiPoint = new Vector2(point.x, Screen.height - point.y);
 
+            if (PauseRect.Contains(guiPoint))
+            {
+                if (phase == TouchPhase.Began && EchoProtocol.UI.MatchMenu.Available) EchoProtocol.UI.MatchMenu.Escape();
+                continue;
+            }
             if (JumpRect.Contains(guiPoint)) { if (phase == TouchPhase.Began) JumpPressed = true; continue; }
             if (SprintRect.Contains(guiPoint)) { SprintHeld = true; continue; }
             if (EchoRect.Contains(guiPoint)) { EchoHeld = true; continue; }
@@ -119,6 +125,7 @@ public sealed class MobileTouchControls : MonoBehaviour
         DrawButton(EchoRect, "ECHO");
         DrawButton(InteractRect, "USE");
         DrawButton(DropRect, "DROP");
+        DrawButton(PauseRect, "PAUSE");
         GUI.color = Color.white;
         GUI.matrix = Matrix4x4.identity;
     }
