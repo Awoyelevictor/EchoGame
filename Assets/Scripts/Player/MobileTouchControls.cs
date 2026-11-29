@@ -105,7 +105,7 @@ public sealed class MobileTouchControls : MonoBehaviour
 
     private void OnGUI()
     {
-        if (!enabled) return;
+        if (!enabled || EchoProtocol.UI.MatchMenu.IsOpen) return;
         float scale = Mathf.Clamp(Screen.width / 900f, 0.7f, 1.35f);
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
         float radius = JoystickRadius * scale;
