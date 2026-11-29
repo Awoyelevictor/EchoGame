@@ -106,17 +106,15 @@ public sealed class MobileTouchControls : MonoBehaviour
     private void OnGUI()
     {
         if (!enabled || EchoProtocol.UI.MatchMenu.IsOpen) return;
-        float scale = Mathf.Clamp(Screen.width / 900f, 0.7f, 1.35f);
-        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-        float radius = JoystickRadius * scale;
+        float radius = JoystickRadius;
         Vector2 center = _moveTouch >= 0 ? _moveOrigin : new Vector2(Screen.width * 0.20f, Screen.height * 0.22f);
-        Rect baseRect = new Rect((center.x - radius) / scale, (Screen.height - center.y - radius) / scale, radius * 2f / scale, radius * 2f / scale);
+        Rect baseRect = new Rect(center.x - radius, Screen.height - center.y - radius, radius * 2f, radius * 2f);
         GUI.color = new Color(0.75f, 0.85f, 1f, 0.22f);
         GUI.Box(baseRect, "MOVE");
         if (_moveTouch >= 0)
         {
             Vector2 knob = Vector2.ClampMagnitude(_movePosition - _moveOrigin, JoystickRadius);
-            Rect knobRect = new Rect((center.x + knob.x - 28f) / scale, (Screen.height - center.y - knob.y - 28f) / scale, 56f / scale, 56f / scale);
+            Rect knobRect = new Rect(center.x + knob.x - 28f, Screen.height - center.y - knob.y - 28f, 56f, 56f);
             GUI.Box(knobRect, "");
         }
 
@@ -127,7 +125,6 @@ public sealed class MobileTouchControls : MonoBehaviour
         DrawButton(DropRect, "DROP");
         DrawButton(PauseRect, "PAUSE");
         GUI.color = Color.white;
-        GUI.matrix = Matrix4x4.identity;
     }
 
     private static void DrawButton(Rect rect, string label)
